@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Factory Waste</title>
+<style>
+body{font-family:Arial;background:#667eea;padding:20px;}
+.container{max-width:800px;margin:0 auto;}
+.card{background:white;padding:20px;border-radius:10px;margin:20px 0;}
+h1{color:#667eea;}
+input,textarea{width:100%;padding:10px;margin:10px 0;border:2px solid #ddd;border-radius:5px;font-family:Arial;}
+button{background:#667eea;color:white;padding:12px;border:none;border-radius:5px;width:100%;cursor:pointer;font-weight:bold;}
+button:hover{background:#5568d3;}
+.results{display:none;background:white;padding:20px;border-radius:10px;margin:20px 0;}
+.results.show{display:block;}
+.kpi{background:#f0f0f0;padding:15px;margin:10px 0;border-left:5px solid #667eea;border-radius:5px;}
+.kpi-value{font-size:1.8em;font-weight:bold;color:#667eea;}
+table{width:100%;border-collapse:collapse;margin:20px 0;}
+table th,table td{border:1px solid #ddd;padding:10px;text-align:left;}
+table th{background:#667eea;color:white;}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<h1>📊 Factory Waste Detective</h1>
+<p>Analysez vos gaspillages en CHF</p>
+</div>
+
+<div class="card">
+<h2>Vos informations</h2>
+<input type="text" id="name" placeholder="Nom entreprise" required>
+<input type="text" id="contact" placeholder="Votre nom" required>
+<h3>Données (6 derniers mois)</h3>
+<p style="font-size:0.9em;color:#666;">Format: Date|Produit|Qty Commandée|Prix|Qty Utilisée|Chutes</p>
+<textarea id="data" placeholder="01/01/2024|Cacao|9.5|250|8.2|1.3
+01/01/2024|Sucre|3.2|140|3.0|0.2
+08/01/2024|Cacao|9.5|250|8.1|1.4"></textarea>
+<button onclick="analyze()">🔍 Analyser</button>
+</div>
+
+<div id="results" class="results">
+<h2>✅ Résultats</h2>
+<div class="kpi">
+<div>Gaspillage par mois</div>
+<div class="kpi-value" id="monthly">0 CHF</div>
+</div>
+<div class="kpi">
+<div>Économies annuelles</div>
+<div class="kpi-value" id="annual">0 CHF</div>
+</div>
+<div class="kpi">
+<div>% de gaspillage</div>
+<div class="kpi-value" id="percent">0%</div>
+</div>
+<h3>Détail par produit</h3>
+<table id="table"></table>
+</div>
+</div>
+
+<script>
+function analyze(){
+const name = document.getElementById('name').value;
+const data = document.getElementById('data').value;
+
+if(!name || !data){
+alert('Remplissez tous les champs');
+return;
+}
+
+const lines = data.split('\n').filter(l => l.trim());
+const products = {};
+let totalWaste = 0;
+
+lines.forEach(line => {
+const p = line.split('|').map(x => x.trim());
+if(p.length >= 6){
+const cmd = parseFloat(p[2]);
+const price = parseFloat(p[3]);
+const used = parseFloat(p[4]);
+const waste = parseFloat(p[5]);
+const wasteCost = waste * price;
+
+if(!products[p[1]]) products[p[1]] = {waste:0, count:0};
+products[p[1]].waste += wasteCost;
+products[p[1]].count++;
+totalWaste += wasteCost;
+}
+});
+
+const months = lines.length;
+const monthly = (totalWaste / months).toFixed(2);
+const annual = (monthly * 12).toFixed(2);
+const percent = ((totalWaste / (totalWaste * 2)) * 100).toFixed(1);
+
+document.getElementById('monthly').textContent = monthly + ' CHF';
+document.getElementById('annual').textContent = annual + ' CHF';
+document.getElementById('percent').textContent = percent + '%';
+
+let html = '<tr><th>Produit</th><th>Économies/mois</th></tr>';
+Object.entries(products).forEach(([prod, data]) => {
+html += `<tr><td>${prod}</td><td>${(data.waste/data.count).toFixed(2)} CHF</td></tr>`;
+});
+document.getElementById('table').innerHTML = html;
+
+document.getElementById('results').classList.add('show');
+}
+</script>
+</body>
+</html>
+```
+
+---
+
+## ÉTAPE 3 : Clique "Commit"
+
+**En bas, tu vois un bouton VERT qui dit :**
+```
+"Commit new file"
